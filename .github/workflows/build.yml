@@ -1,0 +1,54 @@
+name: qutils
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  release:
+    types: [ published ]
+
+jobs:
+  build-qutils:
+    runs-on: windows-2025
+    steps:
+    - name: Project checkout
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Checkout poly2tri repo
+      uses: actions/checkout@v4
+      with:
+        repository: jhasse/poly2tri
+        ref: f91fcd9f817b37d334b749117cac66fa3235cf96
+        path: deps/poly2tri
+    - name: Checkout kx repo
+      uses: actions/checkout@v4
+      with:
+        repository: KxSystems/kdb
+        path: deps/kdb
+    - name: Build
+      run: |
+        $KX_KDB_PATH=$PWD.Path+"\deps\kdb"
+        $POLY2TRI_PATH=$PWD.Path+"\deps\poly2tri"
+        echo ("set ""KX_KDB_PATH="+$KX_KDB_PATH+"""") >config.cmd
+        echo ("set ""POLY2TRI_PATH="+$POLY2TRI_PATH+"""") >>config.cmd
+        echo ("set ""PATH=C:\msys64\usr\bin;%PATH%""") >>config.cmd
+        ./mklib64.cmd
+        cd qutils
+        ./b64.cmd
+        cd ..\poly2tri
+        ./b64.cmd
+        cd ..\zlib
+        ./b64.cmd
+    - name: Zip files
+      run: |
+        Compress-Archive -Path q/qutils.q, q/longstring.q, q/zlib.q, img/img.q, poly2tri/poly2tri.q, `
+            qutils_w64.dll, poly2tri_w64.dll, zlib_w64.dll -DestinationPath qutils_w64.zip
+      shell: pwsh
+    - name: Upload release
+      if: github.event_name == 'release'
+      env:
+        GITHUB_TOKEN: ${{ github.TOKEN }}
+      run: |
+        gh release upload ${{github.event.release.tag_name}} qutils_w64.zip
