@@ -43,7 +43,7 @@ jobs:
         ./b64.cmd
     - name: Zip files
       run: |
-        Compress-Archive -Path q/qutils.q, q/longstring.q, q/zlib.q, img/img.q, poly2tri/poly2tri.q, `
+        Compress-Archive -Path q, `
             qutils_w64.dll, poly2tri_w64.dll, zlib_w64.dll -DestinationPath qutils_w64.zip
       shell: pwsh
     - name: Upload release
