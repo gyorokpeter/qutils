@@ -41,10 +41,12 @@ jobs:
         ./b64.cmd
         cd ..\zlib
         ./b64.cmd
+        cd ..\img
+        ./b64.cmd
     - name: Zip files
       run: |
-        Compress-Archive -Path q, `
-            qutils_w64.dll, poly2tri_w64.dll, zlib_w64.dll -DestinationPath qutils_w64.zip
+        Compress-Archive -Path q, qutils_w64.dll, poly2tri_w64.dll, img_w64.dll, `
+            zlib_w64.dll -DestinationPath qutils_w64.zip
       shell: pwsh
     - name: Upload release
       if: github.event_name == 'release'
